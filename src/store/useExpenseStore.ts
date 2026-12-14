@@ -1,7 +1,23 @@
 import { type Expense, type ExpenseCategory } from "@/types/expense";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Platform } from "react-native";
 import { create } from "zustand";
-import { createJSONStorage, persist } from "zustand/middleware";
+import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
+
+const ssrSafeStorage: StateStorage = {
+  getItem: async (name) => {
+    if (Platform.OS === "web" && typeof window === "undefined") return null;
+    return AsyncStorage.getItem(name);
+  },
+  setItem: async (name, value) => {
+    if (Platform.OS === "web" && typeof window === "undefined") return;
+    return AsyncStorage.setItem(name, value);
+  },
+  removeItem: async (name) => {
+    if (Platform.OS === "web" && typeof window === "undefined") return;
+    return AsyncStorage.removeItem(name);
+  },
+};
 
 type NewExpenseInput = Omit<Expense, "id" | "createdAt">;
 type UpdateExpenseInput = Partial<NewExpenseInput>;
@@ -108,7 +124,7 @@ export const useExpenseStore = create<ExpenseState>()(
     }),
     {
       name: "receipt-snap-expenses-v1",
-      storage: createJSONStorage(() => AsyncStorage),
+      storage: createJSONStorage(() => ssrSafeStorage),
       partialize: (state) => ({
         expenses: state.expenses,
         biometricLockEnabled: state.biometricLockEnabled,
