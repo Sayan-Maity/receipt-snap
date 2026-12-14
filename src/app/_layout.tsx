@@ -7,11 +7,48 @@ import {
   Inter_700Bold,
   useFonts,
 } from "@expo-google-fonts/inter";
-import { Stack } from "expo-router";
+import { Stack, type ErrorBoundaryProps } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
-import { StatusBar } from "react-native";
+import { Pressable, StatusBar, StyleSheet, Text, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  return (
+    <View style={errorStyles.container}>
+      <Text style={errorStyles.title}>Something went wrong</Text>
+      <Text style={errorStyles.message}>{error.message}</Text>
+      <Pressable style={errorStyles.button} onPress={retry}>
+        <Text style={errorStyles.buttonText}>Try Again</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+const errorStyles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 24,
+    gap: 12,
+    backgroundColor: COLORS.bg,
+  },
+  title: { fontSize: 18, fontFamily: FONTS.bold, color: COLORS.text },
+  message: {
+    fontSize: 13,
+    fontFamily: FONTS.regular,
+    color: COLORS.muted,
+    textAlign: "center",
+  },
+  button: {
+    backgroundColor: COLORS.primary,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderRadius: 8,
+  },
+  buttonText: { color: "#ffffff", fontFamily: FONTS.semiBold },
+});
 
 SplashScreen.preventAutoHideAsync();
 

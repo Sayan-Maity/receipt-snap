@@ -1,3 +1,4 @@
+import { deleteReceiptImage } from "@/services/receiptFiles";
 import { type Expense, type ExpenseCategory } from "@/types/expense";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
@@ -103,17 +104,35 @@ export const useExpenseStore = create<ExpenseState>()(
 
       updateExpense: (id, updates) =>
         set((state) => ({
-          expenses: state.expenses.map((item) =>
-            item.id === id ? { ...item, ...updates } : item
-          ),
+          expenses: state.expenses.map((item) => {
+            if (item.id !== id) return item;
+            if (
+              updates.receiptUri !== undefined &&
+              item.receiptUri &&
+              updates.receiptUri !== item.receiptUri
+            ) {
+              deleteReceiptImage(item.receiptUri);
+            }
+            return { ...item, ...updates };
+          }),
         })),
 
       deleteExpense: (id) =>
-        set((state) => ({
-          expenses: state.expenses.filter((item) => item.id !== id),
-        })),
+        set((state) => {
+          const target = state.expenses.find((item) => item.id === id);
+          deleteReceiptImage(target?.receiptUri);
+          return {
+            expenses: state.expenses.filter((item) => item.id !== id),
+          };
+        }),
 
-      clearAll: () => set({ expenses: [] }),
+      clearAll: () =>
+        set((state) => {
+          for (const item of state.expenses) {
+            deleteReceiptImage(item.receiptUri);
+          }
+          return { expenses: [] };
+        }),
 
       seedDemoExpenses: () => set({ expenses: DEMO_EXPENSES }),
 

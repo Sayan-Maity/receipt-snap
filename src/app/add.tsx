@@ -1,4 +1,5 @@
 import { COLORS, FONTS, SPACING } from "@/constants/theme";
+import { persistReceiptImage } from "@/services/receiptFiles";
 import { scanReceiptWithAI } from "@/services/receiptScanner";
 import { useExpenseStore } from "@/store/useExpenseStore";
 import { EXPENSE_CATEGORIES, type ExpenseCategory } from "@/types/expense";
@@ -116,7 +117,7 @@ export default function AddExpenseModal() {
     }
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     const nextErrors: { title?: string; amount?: string } = {};
     const parsedAmount = Number(amount);
 
@@ -128,13 +129,17 @@ export default function AddExpenseModal() {
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
+    const stableReceiptUri = receiptUri
+      ? await persistReceiptImage(receiptUri)
+      : undefined;
+
     const payload = {
       title: title.trim(),
       amount: parsedAmount,
       category,
       date: date.trim() || new Date().toISOString().slice(0, 10),
       notes: notes.trim() || undefined,
-      receiptUri,
+      receiptUri: stableReceiptUri,
     };
 
     if (existing) {
