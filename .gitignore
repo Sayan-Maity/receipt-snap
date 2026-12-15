@@ -24,7 +24,7 @@ yarn-debug.*
 yarn-error.*
 .DS_Store
 
-# local env files (never commit secrets in root, fe/, or be/)
+# local env files (never commit secrets in root, mobile/, fe/, or be/)
 .env
 **/.env
 .env*.local
@@ -33,6 +33,8 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
-# generated native folders
-fe/ios
-fe/android
+# generated native / web build folders
+mobile/ios
+mobile/android
+**/.next/
+.vercel

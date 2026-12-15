@@ -24,7 +24,8 @@
 
 ## Tech Stack
 
-- **Frontend:** React Native, Expo SDK, TypeScript, Zustand, TanStack Query, AsyncStorage
+- **Mobile:** React Native, Expo SDK, TypeScript, Zustand, TanStack Query, AsyncStorage
+- **Web:** Next.js, React, TypeScript, Tailwind CSS
 - **Backend:** Node.js, Fastify, TypeScript, Drizzle ORM
 - **AI:** Vercel AI SDK (`gemini-3.5-flash-lite`)
 - **Infra:** Neon Serverless PostgreSQL (Singapore), Render (Singapore), Expo EAS Build, Cloudflare
@@ -45,20 +46,28 @@
 
 ---
 
-## Frontend `.env` :
+## Mobile `.env` :
 
 ```env
 EXPO_PUBLIC_API_URL=
 EXPO_PUBLIC_GEMINI_API_KEY=
 ```
 
-## Run Frontend
+## Run Mobile
+
+```bash
+cd mobile
+npm install
+cp .env.example .env
+npx expo start -c
+```
+
+## Run Web
 
 ```bash
 cd fe
 npm install
-cp .env.example .env
-npx expo start -c
+npm run dev
 ```
 
 ---
