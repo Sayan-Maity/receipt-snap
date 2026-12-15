@@ -16,15 +16,9 @@
 
 ## Architecture Flow
 
-```mermaid
-flowchart TD
-    U["Android App (Expo / React Native)"] -->|Local Persistence & Photos| L["AsyncStorage + Document Storage"]
-    U -->|HTTPS REST + Bearer JWT| API["Fastify v5 API (Render Singapore)"]
-    API -->|JWT Refresh Rotation & Auth| SEC["SecureStore on Device"]
-    API -->|Rate Limit & Quota Check| DB["Neon Serverless PostgreSQL (Singapore)"]
-    API -->|AI OCR Request| AI["Google Gemini 3.5 Flash-Lite (Vercel AI SDK)"]
-    DB -->|Keyset Pagination & Aggregations| API
-```
+<p align="center">
+  <img src="docs/images/architecture.png" alt="ReceiptSnap Architecture Flow" width="840" />
+</p>
 
 ---
 
