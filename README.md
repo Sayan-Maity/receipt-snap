@@ -8,6 +8,7 @@ Offline-first **React Native (Expo)** expense & AI receipt scanner paired with a
 - **Health / DB Readiness:** `https://receipt-snap-api.onrender.com/healthz` · `https://receipt-snap-api.onrender.com/readyz`
 - **Interactive Swagger Docs:** `https://receipt-snap-api.onrender.com/docs`
 - **Database:** Neon Serverless PostgreSQL (`aws-ap-southeast-1`, Singapore)
+- **Android APK (EAS Preview Build):** https://expo.dev/accounts/sayanmaitys-team/projects/receipt-snap/builds/51541c26-181c-45bc-9f8e-ecfb1e29cab6
 
 > Note: The API runs on Render's free tier, so the first request after 15 minutes of inactivity may take ~30–50 seconds to cold-start.
 
