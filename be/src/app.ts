@@ -120,6 +120,15 @@ export async function buildApp(
     routePrefix: "/docs",
   });
 
+  app.get("/", async () => ({
+    service: "receipt-snap-api",
+    status: "ok",
+    mode: env.DATABASE_URL ? "postgres" : "memory",
+    health: "/healthz",
+    ready: "/readyz",
+    docs: "/docs",
+  }));
+
   app.get("/healthz", async () => ({
     status: "ok",
     mode: env.DATABASE_URL ? "postgres" : "memory",

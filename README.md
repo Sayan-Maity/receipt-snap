@@ -2,6 +2,15 @@
 
 Offline-first **React Native (Expo)** expense & AI receipt scanner paired with a scalable **Fastify v5 + TypeScript + PostgreSQL (Drizzle ORM)** backend built to support Mobile, Web, and future Desktop clients.
 
+## Live Cloud Deployment
+
+- **Backend API (Render — Singapore):** `https://receipt-snap-api.onrender.com`
+- **Health / DB Readiness:** `https://receipt-snap-api.onrender.com/healthz` · `https://receipt-snap-api.onrender.com/readyz`
+- **Interactive Swagger Docs:** `https://receipt-snap-api.onrender.com/docs`
+- **Database:** Neon Serverless PostgreSQL (`aws-ap-southeast-1`, Singapore)
+
+> Note: The API runs on Render's free tier, so the first request after 15 minutes of inactivity may take ~30–50 seconds to cold-start.
+
 ---
 
 ## Monorepo Structure
@@ -139,6 +148,7 @@ This repo includes [`render.yaml`](render.yaml) for a 1-click Render Blueprint s
 
 ## API Overview (`/docs` for full interactive OpenAPI schema)
 
+- `GET /` — Service summary & endpoint discovery
 - `GET /healthz` — Service status & active storage mode (`postgres` | `memory`)
 - `GET /readyz` — Database ping readiness probe
 - `POST /api/v1/auth/signup` | `login` | `refresh` | `logout` — JWT + SHA-256 refresh token rotation

@@ -14,6 +14,9 @@ export function getApiBaseUrl(): string | null {
 // Single-flight refresh lock prevents parallel 401s from replaying a revoked refresh token
 let refreshPromise: Promise<AuthSession | null> | null = null;
 
+// Shared timeout allows Render Free cold-starts (~30-50s) to wake without failing prematurely
+const REQUEST_TIMEOUT_MS = 50_000;
+
 async function refreshAccessToken(): Promise<AuthSession | null> {
   if (refreshPromise) return refreshPromise;
 
@@ -26,7 +29,7 @@ async function refreshAccessToken(): Promise<AuthSession | null> {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ refreshToken: session.refreshToken }),
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
 
     if (!res.ok) {
@@ -76,7 +79,7 @@ export async function apiFetch(
   const res = await fetch(`${baseUrl}${path}`, {
     ...init,
     headers,
-    signal: init.signal ?? AbortSignal.timeout(15_000),
+    signal: init.signal ?? AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
 
   if (res.status === 401 && retryOnAuth && session?.refreshToken) {
@@ -103,7 +106,7 @@ export async function authenticateWithApi(
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
-    signal: AbortSignal.timeout(12_000),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
 
   const data = await res.json();
