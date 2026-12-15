@@ -1,39 +1,22 @@
+import {
+  CreateExpenseInputSchema,
+  ExpenseCategorySchema,
+  ExpenseDtoSchema,
+  ExpenseSummaryDtoSchema,
+  UpdateExpenseInputSchema,
+} from "@receipt-snap/contracts";
 import type { FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
-import { EXPENSE_CATEGORIES } from "../db/schema.js";
 import type { DataStore, ExpenseRecord } from "../repositories/store.js";
 
-const ExpenseDtoSchema = z.object({
-  id: z.string(),
-  title: z.string(),
-  amount: z.number(),
-  category: z.enum(EXPENSE_CATEGORIES),
-  date: z.string(),
-  notes: z.string().nullable(),
-  receiptObjectKey: z.string().nullable(),
-  updatedAt: z.string(),
-  deletedAt: z.string().nullable(),
-});
-
-const CreateExpenseSchema = z.object({
-  clientMutationId: z.string().min(4).max(64).optional(),
-  title: z.string().trim().min(1).max(160),
-  amount: z.number().positive().max(10_000_000),
-  category: z.enum(EXPENSE_CATEGORIES),
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  notes: z.string().max(1000).optional(),
-  receiptObjectKey: z.string().max(500).optional(),
-});
-
-const UpdateExpenseSchema = CreateExpenseSchema.omit({
-  clientMutationId: true,
-}).partial();
+const CreateExpenseSchema = CreateExpenseInputSchema;
+const UpdateExpenseSchema = UpdateExpenseInputSchema;
 
 const ListQuerySchema = z.object({
   cursor: z.string().optional(),
   limit: z.coerce.number().int().min(1).max(100).default(20),
-  category: z.enum(EXPENSE_CATEGORIES).optional(),
+  category: ExpenseCategorySchema.optional(),
   q: z.string().max(100).optional(),
   updatedSince: z.string().datetime().optional(),
 });
@@ -97,11 +80,7 @@ export async function registerExpenseRoutes(
       schema: {
         tags: ["Expenses"],
         response: {
-          200: z.object({
-            total: z.number(),
-            count: z.number(),
-            byCategory: z.record(z.string(), z.number()),
-          }),
+          200: ExpenseSummaryDtoSchema,
         },
       },
     },

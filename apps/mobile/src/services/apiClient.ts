@@ -4,7 +4,10 @@ import {
   saveAuthSession,
   type AuthSession,
 } from "@/services/secrets";
-import type { ExpenseCategory, ReceiptExtraction } from "@/types/expense";
+import type {
+  CreateExpenseInput,
+  ReceiptExtraction,
+} from "@receipt-snap/contracts";
 
 export function getApiBaseUrl(): string | null {
   const raw = process.env.EXPO_PUBLIC_API_URL?.trim();
@@ -163,14 +166,7 @@ export async function scanReceiptViaBackend(
   return data.extracted as ReceiptExtraction;
 }
 
-export async function createExpenseOnBackend(input: {
-  clientMutationId: string;
-  title: string;
-  amount: number;
-  category: ExpenseCategory;
-  date: string;
-  notes?: string;
-}) {
+export async function createExpenseOnBackend(input: CreateExpenseInput) {
   const res = await apiFetch("/api/v1/expenses", {
     method: "POST",
     body: JSON.stringify(input),

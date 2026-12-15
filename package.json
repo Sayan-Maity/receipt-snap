@@ -1,0 +1,20 @@
+{
+  "name": "receipt-snap",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build:contracts": "npm run build --workspace=@receipt-snap/contracts",
+    "dev:api": "npm run dev --workspace=@receipt-snap/api",
+    "dev:web": "npm run dev --workspace=@receipt-snap/web",
+    "dev:mobile": "npm run start --workspace=@receipt-snap/mobile",
+    "typecheck": "npm run build --workspace=@receipt-snap/contracts && npm run typecheck --workspace=@receipt-snap/api && npm run typecheck --workspace=@receipt-snap/web",
+    "test": "npm run build --workspace=@receipt-snap/contracts && npm test --workspace=@receipt-snap/api && npm test --workspace=@receipt-snap/mobile"
+  },
+  "overrides": {
+    "@babel/core": "7.29.19"
+  }
+}

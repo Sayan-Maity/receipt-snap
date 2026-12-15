@@ -24,9 +24,10 @@
 
 ## Tech Stack
 
-- **Mobile:** React Native, Expo SDK, TypeScript, Zustand, TanStack Query, AsyncStorage
-- **Web:** Next.js, React, TypeScript, Tailwind CSS
-- **Backend:** Node.js, Fastify, TypeScript, Drizzle ORM
+- **Mobile (`apps/mobile`):** React Native, Expo SDK, TypeScript, Zustand, TanStack Query, AsyncStorage
+- **Web (`apps/web`):** Next.js, React, TypeScript, Tailwind CSS
+- **Backend (`apps/api`):** Node.js, Fastify, TypeScript, Drizzle ORM
+- **Shared (`packages/contracts`):** Zod schemas & API DTOs (`@receipt-snap/contracts`)
 - **AI:** Vercel AI SDK (`gemini-3.5-flash-lite`)
 - **Infra:** Neon Serverless PostgreSQL (Singapore), Render (Singapore), Expo EAS Build, Cloudflare
 
@@ -56,18 +57,16 @@ EXPO_PUBLIC_GEMINI_API_KEY=
 ## Run Mobile
 
 ```bash
-cd mobile
 npm install
-cp .env.example .env
-npx expo start -c
+cp apps/mobile/.env.example apps/mobile/.env
+npm run dev:mobile -- -c
 ```
 
 ## Run Web
 
 ```bash
-cd fe
 npm install
-npm run dev
+npm run dev:web
 ```
 
 ---
@@ -87,11 +86,11 @@ AI_DAILY_SCAN_LIMIT=25
 ## Run Backend
 
 ```bash
-cd be
 npm install
-cp .env.example .env
-npm run db:migrate
-npm run dev
+cp apps/api/.env.example apps/api/.env
+npm run build:contracts
+npm run db:migrate --workspace=@receipt-snap/api
+npm run dev:api
 ```
 
 *(Server starts on `http://localhost:4000`, Swagger UI at `/docs`.)*

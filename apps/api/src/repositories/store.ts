@@ -10,16 +10,12 @@ import {
   sql,
 } from "drizzle-orm";
 import crypto from "node:crypto";
-import type { DbHandle } from "../db/client.js";
 import {
   EXPENSE_CATEGORIES,
-  aiScanUsage,
-  expenses,
-  refreshTokens,
-  users,
-} from "../db/schema.js";
-
-export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
+  type ExpenseCategory,
+} from "@receipt-snap/contracts";
+import type { DbHandle } from "../db/client.js";
+import { aiScanUsage, expenses, refreshTokens, users } from "../db/schema.js";
 
 export type UserRecord = {
   id: string;

@@ -11,13 +11,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 
-export const EXPENSE_CATEGORIES = [
-  "Food",
-  "Travel",
-  "Shopping",
-  "Bills",
-  "Other",
-] as const;
+export { EXPENSE_CATEGORIES, type ExpenseCategory } from "@receipt-snap/contracts";
 
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().defaultRandom(),

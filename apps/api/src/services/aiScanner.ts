@@ -1,17 +1,12 @@
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
+import {
+  ReceiptExtractionSchema,
+  type ReceiptExtraction,
+} from "@receipt-snap/contracts";
 import { generateObject } from "ai";
-import { z } from "zod";
-import { EXPENSE_CATEGORIES } from "../db/schema.js";
 
-export const ReceiptScanOutputSchema = z.object({
-  title: z.string().min(1),
-  amount: z.number().nonnegative(),
-  category: z.enum(EXPENSE_CATEGORIES),
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  notes: z.string().optional(),
-});
-
-export type ReceiptScanOutput = z.infer<typeof ReceiptScanOutputSchema>;
+export const ReceiptScanOutputSchema = ReceiptExtractionSchema;
+export type ReceiptScanOutput = ReceiptExtraction;
 
 export type AiScannerFn = (
   base64Image: string,

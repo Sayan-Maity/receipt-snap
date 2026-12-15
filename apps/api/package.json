@@ -1,5 +1,5 @@
 {
-  "name": "receipt-snap-backend",
+  "name": "@receipt-snap/api",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -25,6 +25,7 @@
     "@fastify/swagger-ui": "^5.2.3",
     "@neon/config": "^1.14.22",
     "@neon/env": "^2.1.25",
+    "@receipt-snap/contracts": "*",
     "ai": "^7.1.5",
     "bcryptjs": "^3.0.2",
     "dotenv": "^16.4.7",

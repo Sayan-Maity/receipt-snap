@@ -386,7 +386,7 @@ export default function HomePage() {
               height={22}
               className="rounded-md"
             />
-            <span>ReceiptSnap · Built by Sayan Maity</span>
+            <span>ReceiptSnap</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-5">

@@ -6,6 +6,7 @@
 **/dist/
 **/web-build/
 **/expo-env.d.ts
+**/next-env.d.ts
 
 # Native / keys
 .kotlin/
@@ -24,17 +25,18 @@ yarn-debug.*
 yarn-error.*
 .DS_Store
 
-# local env files (never commit secrets in root, mobile/, fe/, or be/)
+# local env files (never commit secrets anywhere in repo)
 .env
 **/.env
 .env*.local
 **/.env*.local
+**/.neon
 
 # typescript
 *.tsbuildinfo
 
 # generated native / web build folders
-mobile/ios
-mobile/android
+apps/mobile/ios
+apps/mobile/android
 **/.next/
 .vercel
