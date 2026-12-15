@@ -45,7 +45,7 @@
 
 ---
 
-## Frontend Env (`fe/.env`)
+## Frontend `.env` :
 
 ```env
 EXPO_PUBLIC_API_URL=
@@ -63,7 +63,7 @@ npx expo start -c
 
 ---
 
-## Backend Env (`be/.env`)
+## Backend `.env` :
 
 ```env
 PORT=4000
