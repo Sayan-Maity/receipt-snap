@@ -23,6 +23,8 @@
     "@fastify/rate-limit": "^10.2.2",
     "@fastify/swagger": "^9.5.1",
     "@fastify/swagger-ui": "^5.2.3",
+    "@neon/config": "^1.14.22",
+    "@neon/env": "^2.1.25",
     "ai": "^7.1.5",
     "bcryptjs": "^3.0.2",
     "dotenv": "^16.4.7",
