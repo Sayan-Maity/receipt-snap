@@ -52,7 +52,7 @@ EXPO_PUBLIC_API_URL=
 EXPO_PUBLIC_GEMINI_API_KEY=
 ```
 
-## Frontend Start
+## Run Frontend
 
 ```bash
 cd fe
@@ -75,7 +75,7 @@ GOOGLE_GENERATIVE_AI_API_KEY=
 AI_DAILY_SCAN_LIMIT=25
 ```
 
-## Backend Start
+## Run Backend
 
 ```bash
 cd be
