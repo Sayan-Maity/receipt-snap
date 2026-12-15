@@ -1,4 +1,8 @@
-import { getGeminiApiKey } from "@/services/secrets";
+import {
+  getApiBaseUrl,
+  scanReceiptViaBackend,
+} from "@/services/apiClient";
+import { getAuthSession, getGeminiApiKey } from "@/services/secrets";
 import {
   ReceiptExtractionSchema,
   type ReceiptExtraction,
@@ -10,12 +14,21 @@ export async function scanReceiptWithAI(
   base64Image: string,
   mimeType = "image/jpeg"
 ): Promise<ReceiptExtraction> {
+  // Prefer secure server proxy when backend URL + auth session exist
+  if (getApiBaseUrl()) {
+    const session = await getAuthSession();
+    if (session) {
+      return scanReceiptViaBackend(base64Image, mimeType);
+    }
+  }
+
+  // Fallback for standalone/offline BYOK mode
   const storedKey = await getGeminiApiKey();
   const apiKey = storedKey || process.env.EXPO_PUBLIC_GEMINI_API_KEY;
 
   if (!apiKey) {
     throw new Error(
-      "No Gemini API key configured. Add your free Google AI Studio key in Settings."
+      "Sign in to the backend in Settings, or add a free Gemini API key in Settings."
     );
   }
 

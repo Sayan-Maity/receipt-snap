@@ -1,6 +1,11 @@
 import { COLORS, FONTS, SPACING } from "@/constants/theme";
+import {
+  createExpenseOnBackend,
+  getApiBaseUrl,
+} from "@/services/apiClient";
 import { persistReceiptImage } from "@/services/receiptFiles";
 import { scanReceiptWithAI } from "@/services/receiptScanner";
+import { getAuthSession } from "@/services/secrets";
 import { useExpenseStore } from "@/store/useExpenseStore";
 import { EXPENSE_CATEGORIES, type ExpenseCategory } from "@/types/expense";
 import { Ionicons } from "@expo/vector-icons";
@@ -145,7 +150,22 @@ export default function AddExpenseModal() {
     if (existing) {
       updateExpense(existing.id, payload);
     } else {
-      addExpense(payload);
+      const created = addExpense(payload);
+      if (getApiBaseUrl()) {
+        const session = await getAuthSession();
+        if (session) {
+          createExpenseOnBackend({
+            clientMutationId: created.id,
+            title: payload.title,
+            amount: payload.amount,
+            category: payload.category,
+            date: payload.date,
+            notes: payload.notes,
+          }).catch(() => {
+            // Local-first: already persisted in AsyncStorage even if offline
+          });
+        }
+      }
     }
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     router.dismiss();

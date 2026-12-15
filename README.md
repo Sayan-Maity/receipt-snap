@@ -1,25 +1,27 @@
-# ReceiptSnap
+# ReceiptSnap (Full-Stack Mobile + Fastify API)
 
-Offline-first React Native (Expo) expense and receipt logger with optional AI receipt scanning via the Vercel AI SDK (`gemini-3.5-flash-lite`) and biometric app lock.
+Offline-first React Native (Expo) expense & receipt tracker paired with a scalable **Fastify + TypeScript + PostgreSQL (Drizzle)** backend designed for Mobile, Web, and Desktop clients.
 
-## Features
-- **Expenses Feed:** Category filters, debounced search, live totals, and an optimized `FlatList` (`React.memo`, `getItemLayout`).
-- **Full CRUD + Receipt Photos:** Add, edit, view, and delete expenses with camera/gallery photo attachments (`expo-image-picker`, `expo-image`).
-- **AI Receipt Auto-Fill:** Structured JSON extraction (`title`, `amount`, `category`, `date`, `notes`) using `ai` + `@ai-sdk/google` + `zod`.
-- **Local Persistence & Security:** Expenses persisted via Zustand + `AsyncStorage`; API key stored in `expo-secure-store` (or `.env`); optional biometric lock (`expo-local-authentication`) with `AppState` background auto-lock.
-- **Tested:** Jest + `@testing-library/react-native` suite (`npm test`).
+## Structure
+- `fe/` — Expo React Native app (Expo Router, Zustand, TanStack Query, SecureStore, Biometrics, Vercel AI SDK fallback)
+- `be/` — Fastify API server (JWT rotation + reuse detection, Zod validation, Swagger `/docs`, keyset cursor pagination, idempotent writes, presigned S3/R2 uploads, rate-limited Gemini AI receipt proxy)
 
-## Setup
+## Quick Start
 
+### Backend (`be/`)
 ```bash
+cd be
 npm install
 cp .env.example .env
-# Add your Google AI Studio key in .env (optional; can also be set in Settings)
-npx expo start
+npm run dev       # runs on http://localhost:4000 (Swagger at /docs)
+npm test          # Vitest + Fastify app.inject() integration tests
 ```
 
-## Scripts
-- `npm start` — Start Expo dev server
-- `npm test` — Run Jest unit & component tests
-- `npx tsc --noEmit` — TypeScript check
-- `eas build -p android --profile preview` — Build installable Android `.apk`
+### Frontend (`fe/`)
+```bash
+cd fe
+npm install
+cp .env.example .env
+npx expo start
+npm test          # Jest + @testing-library/react-native
+```

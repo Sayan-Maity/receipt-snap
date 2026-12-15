@@ -7,11 +7,34 @@ import {
   Inter_700Bold,
   useFonts,
 } from "@expo-google-fonts/inter";
+import {
+  QueryClient,
+  QueryClientProvider,
+  focusManager,
+} from "@tanstack/react-query";
 import { Stack, type ErrorBoundaryProps } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
-import { Pressable, StatusBar, StyleSheet, Text, View } from "react-native";
+import {
+  AppState,
+  Platform,
+  Pressable,
+  StatusBar,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 60_000,
+      gcTime: 10 * 60_000,
+      retry: 2,
+    },
+  },
+});
 
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   return (
@@ -68,35 +91,46 @@ export default function RootLayout() {
     }
   }, [ready]);
 
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (status) => {
+      if (Platform.OS !== "web") {
+        focusManager.setFocused(status === "active");
+      }
+    });
+    return () => sub.remove();
+  }, []);
+
   if (!ready) {
     return null;
   }
 
   return (
-    <SafeAreaProvider>
-      <StatusBar barStyle="dark-content" />
-      <BiometricGate>
-        <Stack
-          screenOptions={{
-            headerStyle: { backgroundColor: COLORS.card },
-            headerTitleStyle: { fontFamily: FONTS.bold, color: COLORS.text },
-            headerTintColor: COLORS.primary,
-          }}
-        >
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen
-            name="add"
-            options={{
-              presentation: "modal",
-              title: "Add Expense",
+    <QueryClientProvider client={queryClient}>
+      <SafeAreaProvider>
+        <StatusBar barStyle="dark-content" />
+        <BiometricGate>
+          <Stack
+            screenOptions={{
+              headerStyle: { backgroundColor: COLORS.card },
+              headerTitleStyle: { fontFamily: FONTS.bold, color: COLORS.text },
+              headerTintColor: COLORS.primary,
             }}
-          />
-          <Stack.Screen
-            name="expense/[id]"
-            options={{ title: "Expense Details" }}
-          />
-        </Stack>
-      </BiometricGate>
-    </SafeAreaProvider>
+          >
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen
+              name="add"
+              options={{
+                presentation: "modal",
+                title: "Add Expense",
+              }}
+            />
+            <Stack.Screen
+              name="expense/[id]"
+              options={{ title: "Expense Details" }}
+            />
+          </Stack>
+        </BiometricGate>
+      </SafeAreaProvider>
+    </QueryClientProvider>
   );
 }

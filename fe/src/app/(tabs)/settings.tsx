@@ -1,6 +1,12 @@
 import { COLORS, FONTS, SPACING } from "@/constants/theme";
 import {
+  authenticateWithApi,
+  getApiBaseUrl,
+  logoutFromApi,
+} from "@/services/apiClient";
+import {
   deleteGeminiApiKey,
+  getAuthSession,
   getGeminiApiKey,
   setGeminiApiKey,
 } from "@/services/secrets";
@@ -30,13 +36,54 @@ export default function SettingsScreen() {
   const [apiKeyInput, setApiKeyInput] = useState("");
   const [hasSavedKey, setHasSavedKey] = useState(false);
 
+  const apiBaseUrl = getApiBaseUrl();
+  const [accountEmail, setAccountEmail] = useState<string | null>(null);
+  const [emailInput, setEmailInput] = useState("");
+  const [passwordInput, setPasswordInput] = useState("");
+  const [authLoading, setAuthLoading] = useState(false);
+
   useEffect(() => {
     getGeminiApiKey().then((val) => {
-      if (val) {
-        setHasSavedKey(true);
-      }
+      if (val) setHasSavedKey(true);
+    });
+    getAuthSession().then((session) => {
+      if (session) setAccountEmail(session.email);
     });
   }, []);
+
+  const handleAuth = async (mode: "login" | "signup") => {
+    if (!emailInput.trim() || passwordInput.length < 8) {
+      Alert.alert(
+        "Invalid Input",
+        "Enter a valid email and at least 8 character password."
+      );
+      return;
+    }
+    setAuthLoading(true);
+    try {
+      const session = await authenticateWithApi(
+        mode,
+        emailInput.trim(),
+        passwordInput
+      );
+      setAccountEmail(session.email);
+      setPasswordInput("");
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    } catch (err) {
+      Alert.alert(
+        "Auth Failed",
+        err instanceof Error ? err.message : "Could not sign in"
+      );
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    await logoutFromApi();
+    setAccountEmail(null);
+    Haptics.selectionAsync();
+  };
 
   const handleSaveKey = async () => {
     if (!apiKeyInput.trim()) {
@@ -77,6 +124,60 @@ export default function SettingsScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
+      {/* Custom Fastify Backend Account */}
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Cloud Backend (Fastify API)</Text>
+        <Text style={styles.meta}>
+          {apiBaseUrl
+            ? `Connected endpoint: ${apiBaseUrl}`
+            : "Set EXPO_PUBLIC_API_URL to enable cloud sync & server-proxied AI."}
+        </Text>
+        {accountEmail ? (
+          <>
+            <Text style={styles.status}>Signed in as {accountEmail}</Text>
+            <Pressable style={styles.dangerBtn} onPress={handleLogout}>
+              <Text style={styles.dangerText}>Sign Out</Text>
+            </Pressable>
+          </>
+        ) : apiBaseUrl ? (
+          <>
+            <TextInput
+              style={styles.input}
+              value={emailInput}
+              onChangeText={setEmailInput}
+              placeholder="Email"
+              placeholderTextColor={COLORS.muted}
+              autoCapitalize="none"
+              keyboardType="email-address"
+            />
+            <TextInput
+              style={styles.input}
+              value={passwordInput}
+              onChangeText={setPasswordInput}
+              placeholder="Password (min 8 chars)"
+              placeholderTextColor={COLORS.muted}
+              secureTextEntry
+            />
+            <View style={styles.row}>
+              <Pressable
+                style={styles.primaryBtn}
+                onPress={() => handleAuth("login")}
+                disabled={authLoading}
+              >
+                <Text style={styles.primaryText}>Sign In</Text>
+              </Pressable>
+              <Pressable
+                style={styles.secondaryBtn}
+                onPress={() => handleAuth("signup")}
+                disabled={authLoading}
+              >
+                <Text style={styles.secondaryText}>Sign Up</Text>
+              </Pressable>
+            </View>
+          </>
+        ) : null}
+      </View>
+
       {/* AI Key in SecureStore */}
       <View style={styles.card}>
         <Text style={styles.cardTitle}>AI Receipt Scanner (Vercel AI SDK)</Text>
