@@ -24,8 +24,8 @@
 
 ## Tech Stack
 
-- **Frontend (`fe/`):** React Native, Expo SDK, TypeScript, Zustand, TanStack Query, AsyncStorage
-- **Backend (`be/`):** Node.js, Fastify, TypeScript, Drizzle ORM
+- **Frontend:** React Native, Expo SDK, TypeScript, Zustand, TanStack Query, AsyncStorage
+- **Backend:** Node.js, Fastify, TypeScript, Drizzle ORM
 - **AI:** Vercel AI SDK (`gemini-3.5-flash-lite`)
 - **Infra:** Neon Serverless PostgreSQL (Singapore), Render (Singapore), Expo EAS Build, Cloudflare
 
@@ -52,7 +52,7 @@ EXPO_PUBLIC_API_URL=
 EXPO_PUBLIC_GEMINI_API_KEY=
 ```
 
-## Frontend Start (`fe/`)
+## Frontend Start
 
 ```bash
 cd fe
@@ -75,7 +75,7 @@ GOOGLE_GENERATIVE_AI_API_KEY=
 AI_DAILY_SCAN_LIMIT=25
 ```
 
-## Backend Start (`be/`)
+## Backend Start
 
 ```bash
 cd be
