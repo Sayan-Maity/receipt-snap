@@ -73,6 +73,7 @@ export interface DataStore {
   createUser(email: string, passwordHash: string): Promise<UserRecord>;
   findUserByEmail(email: string): Promise<UserRecord | null>;
   findUserById(id: string): Promise<UserRecord | null>;
+  deleteUser(userId: string): Promise<boolean>;
 
   saveRefreshToken(
     userId: string,
@@ -176,6 +177,14 @@ export class PostgresStore implements DataStore {
       .where(eq(users.id, id))
       .limit(1);
     return row ?? null;
+  }
+
+  async deleteUser(userId: string) {
+    const [deleted] = await this.db
+      .delete(users)
+      .where(eq(users.id, userId))
+      .returning({ id: users.id });
+    return Boolean(deleted);
   }
 
   async saveRefreshToken(userId: string, tokenHash: string, expiresAt: Date) {
@@ -426,6 +435,21 @@ export class InMemoryStore implements DataStore {
 
   async findUserById(id: string) {
     return this.users.get(id) ?? null;
+  }
+
+  async deleteUser(userId: string) {
+    const existed = this.users.delete(userId);
+    if (!existed) return false;
+    for (const [k, tok] of this.tokens.entries()) {
+      if (tok.userId === userId) this.tokens.delete(k);
+    }
+    for (const [k, exp] of this.expenses.entries()) {
+      if (exp.userId === userId) this.expenses.delete(k);
+    }
+    for (const k of this.usage.keys()) {
+      if (k.startsWith(`${userId}:`)) this.usage.delete(k);
+    }
+    return true;
   }
 
   async saveRefreshToken(userId: string, tokenHash: string, expiresAt: Date) {

@@ -1,3 +1,4 @@
+import { AuthPromptModal } from "@/components/AuthPromptModal";
 import { COLORS, FONTS, SPACING } from "@/constants/theme";
 import {
   createExpenseOnBackend,
@@ -5,7 +6,7 @@ import {
 } from "@/services/apiClient";
 import { persistReceiptImage } from "@/services/receiptFiles";
 import { scanReceiptWithAI } from "@/services/receiptScanner";
-import { getAuthSession } from "@/services/secrets";
+import { getAuthSession, getGeminiApiKey } from "@/services/secrets";
 import { useExpenseStore } from "@/store/useExpenseStore";
 import { EXPENSE_CATEGORIES, type ExpenseCategory } from "@/types/expense";
 import { Ionicons } from "@expo/vector-icons";
@@ -55,6 +56,7 @@ export default function AddExpenseModal() {
   const [receiptBase64, setReceiptBase64] = useState<string | undefined>();
   const [receiptMime, setReceiptMime] = useState<string>("image/jpeg");
   const [scanning, setScanning] = useState(false);
+  const [authModalVisible, setAuthModalVisible] = useState(false);
   const [errors, setErrors] = useState<{ title?: string; amount?: string }>({});
 
   const pickImage = async (fromCamera: boolean) => {
@@ -96,11 +98,8 @@ export default function AddExpenseModal() {
     }
   };
 
-  const handleAIScan = async () => {
-    if (!receiptBase64) {
-      Alert.alert("No Receipt", "Attach or snap a receipt photo first.");
-      return;
-    }
+  const runAIScan = async () => {
+    if (!receiptBase64) return;
     setScanning(true);
     try {
       const extracted = await scanReceiptWithAI(receiptBase64, receiptMime);
@@ -120,6 +119,26 @@ export default function AddExpenseModal() {
     } finally {
       setScanning(false);
     }
+  };
+
+  const handleAIScan = async () => {
+    if (!receiptBase64) {
+      Alert.alert("No Receipt", "Attach or snap a receipt photo first.");
+      return;
+    }
+
+    if (getApiBaseUrl()) {
+      const [session, byokKey] = await Promise.all([
+        getAuthSession(),
+        getGeminiApiKey(),
+      ]);
+      if (!session && !byokKey && !process.env.EXPO_PUBLIC_GEMINI_API_KEY) {
+        setAuthModalVisible(true);
+        return;
+      }
+    }
+
+    await runAIScan();
   };
 
   const handleSave = async () => {
@@ -303,6 +322,15 @@ export default function AddExpenseModal() {
           </Text>
         </Pressable>
       </ScrollView>
+
+      <AuthPromptModal
+        visible={authModalVisible}
+        onClose={() => setAuthModalVisible(false)}
+        onSuccess={() => {
+          setAuthModalVisible(false);
+          void runAIScan();
+        }}
+      />
     </KeyboardAvoidingView>
   );
 }

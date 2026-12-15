@@ -1,6 +1,7 @@
+import { AuthForm } from "@/components/AuthPromptModal";
 import { COLORS, FONTS, SPACING } from "@/constants/theme";
 import {
-  authenticateWithApi,
+  deleteAccountFromApi,
   getApiBaseUrl,
   logoutFromApi,
 } from "@/services/apiClient";
@@ -30,17 +31,13 @@ export default function SettingsScreen() {
   const setBiometricEnabledState = useExpenseStore(
     (s) => s.setBiometricEnabledState
   );
-  const clearAll = useExpenseStore((s) => s.clearAll);
-  const seedDemoExpenses = useExpenseStore((s) => s.seedDemoExpenses);
 
   const [apiKeyInput, setApiKeyInput] = useState("");
   const [hasSavedKey, setHasSavedKey] = useState(false);
 
   const apiBaseUrl = getApiBaseUrl();
   const [accountEmail, setAccountEmail] = useState<string | null>(null);
-  const [emailInput, setEmailInput] = useState("");
-  const [passwordInput, setPasswordInput] = useState("");
-  const [authLoading, setAuthLoading] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
 
   useEffect(() => {
     getGeminiApiKey().then((val) => {
@@ -51,38 +48,44 @@ export default function SettingsScreen() {
     });
   }, []);
 
-  const handleAuth = async (mode: "login" | "signup") => {
-    if (!emailInput.trim() || passwordInput.length < 8) {
-      Alert.alert(
-        "Invalid Input",
-        "Enter a valid email and at least 8 character password."
-      );
-      return;
-    }
-    setAuthLoading(true);
-    try {
-      const session = await authenticateWithApi(
-        mode,
-        emailInput.trim(),
-        passwordInput
-      );
-      setAccountEmail(session.email);
-      setPasswordInput("");
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    } catch (err) {
-      Alert.alert(
-        "Auth Failed",
-        err instanceof Error ? err.message : "Could not sign in"
-      );
-    } finally {
-      setAuthLoading(false);
-    }
-  };
-
   const handleLogout = async () => {
     await logoutFromApi();
     setAccountEmail(null);
     Haptics.selectionAsync();
+  };
+
+  const handleDeleteAccount = () => {
+    Alert.alert(
+      "Delete Cloud Account?",
+      "This permanently deletes your cloud account and synced expenses. Local data on this device will remain until uninstalled.",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete Account",
+          style: "destructive",
+          onPress: async () => {
+            setDeletingAccount(true);
+            try {
+              await deleteAccountFromApi();
+              setAccountEmail(null);
+              Haptics.notificationAsync(
+                Haptics.NotificationFeedbackType.Success
+              );
+              Alert.alert("Deleted", "Your cloud account has been removed.");
+            } catch (err) {
+              Alert.alert(
+                "Delete Failed",
+                err instanceof Error
+                  ? err.message
+                  : "Could not delete account."
+              );
+            } finally {
+              setDeletingAccount(false);
+            }
+          },
+        },
+      ]
+    );
   };
 
   const handleSaveKey = async () => {
@@ -124,57 +127,34 @@ export default function SettingsScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      {/* Custom Fastify Backend Account */}
+      {/* Cloud Account */}
       <View style={styles.card}>
-        <Text style={styles.cardTitle}>Cloud Backend (Fastify API)</Text>
+        <Text style={styles.cardTitle}>Cloud Account</Text>
         <Text style={styles.meta}>
           {apiBaseUrl
-            ? `Connected endpoint: ${apiBaseUrl}`
-            : "Set EXPO_PUBLIC_API_URL to enable cloud sync & server-proxied AI."}
+            ? "Sign in to unlock AI receipt scanning and cloud expense backup."
+            : "Offline mode active. Expenses stay saved locally on your device."}
         </Text>
         {accountEmail ? (
           <>
             <Text style={styles.status}>Signed in as {accountEmail}</Text>
-            <Pressable style={styles.dangerBtn} onPress={handleLogout}>
-              <Text style={styles.dangerText}>Sign Out</Text>
-            </Pressable>
-          </>
-        ) : apiBaseUrl ? (
-          <>
-            <TextInput
-              style={styles.input}
-              value={emailInput}
-              onChangeText={setEmailInput}
-              placeholder="Email"
-              placeholderTextColor={COLORS.muted}
-              autoCapitalize="none"
-              keyboardType="email-address"
-            />
-            <TextInput
-              style={styles.input}
-              value={passwordInput}
-              onChangeText={setPasswordInput}
-              placeholder="Password (min 8 chars)"
-              placeholderTextColor={COLORS.muted}
-              secureTextEntry
-            />
             <View style={styles.row}>
-              <Pressable
-                style={styles.primaryBtn}
-                onPress={() => handleAuth("login")}
-                disabled={authLoading}
-              >
-                <Text style={styles.primaryText}>Sign In</Text>
+              <Pressable style={styles.secondaryBtn} onPress={handleLogout}>
+                <Text style={styles.secondaryText}>Sign Out</Text>
               </Pressable>
               <Pressable
-                style={styles.secondaryBtn}
-                onPress={() => handleAuth("signup")}
-                disabled={authLoading}
+                style={styles.dangerBtn}
+                onPress={handleDeleteAccount}
+                disabled={deletingAccount}
               >
-                <Text style={styles.secondaryText}>Sign Up</Text>
+                <Text style={styles.dangerText}>
+                  {deletingAccount ? "Deleting..." : "Delete Account"}
+                </Text>
               </Pressable>
             </View>
           </>
+        ) : apiBaseUrl ? (
+          <AuthForm onSuccess={(session) => setAccountEmail(session.email)} />
         ) : null}
       </View>
 
@@ -225,37 +205,6 @@ export default function SettingsScreen() {
             trackColor={{ false: "#cbd5e1", true: "#93c5fd" }}
             thumbColor={biometricLockEnabled ? COLORS.primary : "#f8fafc"}
           />
-        </View>
-      </View>
-
-      {/* Data Controls */}
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>Data Management</Text>
-        <View style={styles.row}>
-          <Pressable
-            style={styles.secondaryBtn}
-            onPress={() => {
-              seedDemoExpenses();
-              Haptics.selectionAsync();
-            }}
-          >
-            <Text style={styles.secondaryText}>Load Sample Data</Text>
-          </Pressable>
-          <Pressable
-            style={styles.dangerBtn}
-            onPress={() =>
-              Alert.alert("Clear All?", "Delete every logged expense?", [
-                { text: "Cancel", style: "cancel" },
-                {
-                  text: "Clear",
-                  style: "destructive",
-                  onPress: () => clearAll(),
-                },
-              ])
-            }
-          >
-            <Text style={styles.dangerText}>Clear All</Text>
-          </Pressable>
         </View>
       </View>
     </ScrollView>

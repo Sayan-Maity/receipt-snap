@@ -202,4 +202,37 @@ describe("ReceiptSnap Fastify API", () => {
 
     await app.close();
   });
+
+  it("serves /privacy policy and permanently deletes user account via DELETE /api/v1/auth/account", async () => {
+    const { app } = await buildApp({ env: TEST_ENV });
+
+    const privacy = await app.inject({ method: "GET", url: "/privacy" });
+    expect(privacy.statusCode).toBe(200);
+    expect(privacy.headers["content-type"]).toContain("text/html");
+    expect(privacy.body).toContain("Delete Account");
+
+    const signup = await app.inject({
+      method: "POST",
+      url: "/api/v1/auth/signup",
+      payload: { email: "delete-me@example.com", password: "Password123!" },
+    });
+    expect(signup.statusCode).toBe(201);
+    const { accessToken } = signup.json();
+
+    const del = await app.inject({
+      method: "DELETE",
+      url: "/api/v1/auth/account",
+      headers: { authorization: `Bearer ${accessToken}` },
+    });
+    expect(del.statusCode).toBe(204);
+
+    const loginAfter = await app.inject({
+      method: "POST",
+      url: "/api/v1/auth/login",
+      payload: { email: "delete-me@example.com", password: "Password123!" },
+    });
+    expect(loginAfter.statusCode).toBe(401);
+
+    await app.close();
+  });
 });

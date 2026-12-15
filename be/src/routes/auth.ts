@@ -169,4 +169,25 @@ export async function registerAuthRoutes(
       return reply.code(204).send(undefined);
     }
   );
+
+  r.delete(
+    "/api/v1/auth/account",
+    {
+      preHandler: [app.authenticate],
+      schema: {
+        tags: ["Auth"],
+        response: {
+          204: z.undefined(),
+          404: ErrorSchema,
+        },
+      },
+    },
+    async (req, reply) => {
+      const deleted = await store.deleteUser(req.user.sub);
+      if (!deleted) {
+        return reply.code(404).send({ error: "User not found" });
+      }
+      return reply.code(204).send(undefined);
+    }
+  );
 }

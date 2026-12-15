@@ -127,7 +127,42 @@ export async function buildApp(
     health: "/healthz",
     ready: "/readyz",
     docs: "/docs",
+    privacy: "/privacy",
   }));
+
+  app.get("/privacy", async (_req, reply) => {
+    const html = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ReceiptSnap Privacy Policy</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; line-height: 1.6; color: #0f172a; }
+    h1, h2 { color: #0a6ff8; }
+    code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h1>ReceiptSnap Privacy Policy</h1>
+  <p>Last updated: December 15, 2026</p>
+  <p>ReceiptSnap ("we", "our") is an expense tracker and receipt scanner app developed by Sayan Maity.</p>
+  <h2>1. Data We Collect</h2>
+  <ul>
+    <li><strong>Account Information:</strong> Email address and hashed password when you optionally create a cloud account.</li>
+    <li><strong>Expense Entries:</strong> Titles, amounts, categories, dates, and optional notes you save to your account.</li>
+    <li><strong>Receipt Photos:</strong> Photos you capture or upload are stored locally on your device. When you tap <em>Auto-Fill with AI</em>, the image is sent encrypted over HTTPS to our API and Google Gemini purely to extract expense fields and is not retained on our server afterward.</li>
+  </ul>
+  <h2>2. How We Use &amp; Protect Data</h2>
+  <p>We use your data solely to provide expense tracking, cloud backup, and AI receipt scanning. We do not sell your data or serve third-party ads. All API traffic uses HTTPS/TLS.</p>
+  <h2>3. Account &amp; Data Deletion</h2>
+  <p>You can permanently delete your account and all associated cloud data directly inside the app under <strong>Settings &rarr; Cloud Account &rarr; Delete Account</strong>. Deleting your account immediately removes your user record, sessions, and synced expenses from our database.</p>
+  <h2>4. Contact</h2>
+  <p>Questions or deletion requests: <a href="mailto:sayancr777@gmail.com">sayancr777@gmail.com</a></p>
+</body>
+</html>`;
+    return reply.type("text/html; charset=utf-8").send(html);
+  });
 
   app.get("/healthz", async () => ({
     status: "ok",

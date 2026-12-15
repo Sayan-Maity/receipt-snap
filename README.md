@@ -7,6 +7,7 @@ Offline-first **React Native (Expo)** expense & AI receipt scanner paired with a
 - **Backend API (Render — Singapore):** `https://receipt-snap-api.onrender.com`
 - **Health / DB Readiness:** `https://receipt-snap-api.onrender.com/healthz` · `https://receipt-snap-api.onrender.com/readyz`
 - **Interactive Swagger Docs:** `https://receipt-snap-api.onrender.com/docs`
+- **Privacy Policy (Play Store):** `https://receipt-snap-api.onrender.com/privacy`
 - **Database:** Neon Serverless PostgreSQL (`aws-ap-southeast-1`, Singapore)
 - **Android APK (EAS Preview Build):** https://expo.dev/accounts/sayanmaitys-team/projects/receipt-snap/builds/51541c26-181c-45bc-9f8e-ecfb1e29cab6
 

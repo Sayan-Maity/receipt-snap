@@ -136,6 +136,17 @@ export async function logoutFromApi(): Promise<void> {
   await clearAuthSession();
 }
 
+export async function deleteAccountFromApi(): Promise<void> {
+  const res = await apiFetch("/api/v1/auth/account", {
+    method: "DELETE",
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error ?? "Failed to delete account");
+  }
+  await clearAuthSession();
+}
+
 export async function scanReceiptViaBackend(
   base64Image: string,
   mimeType: string
